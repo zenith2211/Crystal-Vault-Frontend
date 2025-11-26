@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './CreateBill.css';
-
+import API_BASE_URL from '../config/api';
 const CreateBill = () => {
   const navigate = useNavigate();
   const [inventoryItems, setInventoryItems] = useState([]);
@@ -17,7 +17,7 @@ const CreateBill = () => {
 
   const fetchInventoryItems = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/inventory');
+      const response = await axios.get(`${API_BASE_URL}/api/inventory`);
       setInventoryItems(response.data.filter(item => (item.quantity || 0) > 0));
     } catch (error) {
       console.error('Error fetching inventory items:', error);
@@ -108,7 +108,7 @@ const CreateBill = () => {
         }))
       };
 
-      await axios.post('http://localhost:5000/api/billing', invoiceData);
+      await axios.post(`${API_BASE_URL}/api/billing`, invoiceData);
       // Navigate back to billing page - it will refresh automatically
       navigate('/billing');
     } catch (error) {

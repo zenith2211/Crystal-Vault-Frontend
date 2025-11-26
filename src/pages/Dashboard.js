@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Dashboard.css';
-
+import API_BASE_URL from '../config/api';
 const Dashboard = () => {
   const [stats, setStats] = useState({
     totalSales: 0,
@@ -22,7 +22,7 @@ const Dashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/dashboard/stats');
+      const response = await axios.get(`${API_BASE_URL}/api/dashboard/stats`);
       // Ensure all values are numbers, not null
       setStats({
         totalSales: response.data.totalSales ?? 0,

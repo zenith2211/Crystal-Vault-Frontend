@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Inventory.css';
-
+import API_BASE_URL from '../config/api';
 const Inventory = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +33,7 @@ const Inventory = () => {
 
   const fetchItems = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/inventory');
+      const response = await axios.get(`${API_BASE_URL}/api/inventory`);
       setItems(response.data);
     } catch (error) {
       console.error('Error fetching items:', error);
@@ -75,9 +75,9 @@ const Inventory = () => {
       };
 
       if (editingItem) {
-        await axios.put(`http://localhost:5000/api/inventory/${editingItem._id}`, submitData);
+        await axios.put(`${API_BASE_URL}/api/inventory/${editingItem._id}`, submitData);
       } else {
-        await axios.post('http://localhost:5000/api/inventory', submitData);
+        await axios.post(`${API_BASE_URL}/api/inventory`, submitData);
       }
       setShowModal(false);
       setEditingItem(null);
@@ -114,7 +114,7 @@ const Inventory = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this item?')) {
       try {
-        await axios.delete(`http://localhost:5000/api/inventory/${id}`);
+        await axios.delete(`${API_BASE_URL}/api/inventory/${id}`);
         fetchItems();
       } catch (error) {
         console.error('Error deleting item:', error);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './ProfitLoss.css';
-
+import API_BASE_URL from '../config/api';
 const ProfitLoss = () => {
   const [data, setData] = useState({
     totalRevenue: 0,
@@ -17,7 +17,7 @@ const ProfitLoss = () => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/profit-loss');
+      const response = await axios.get(`${API_BASE_URL}/api/profit-loss`);
       setData(response.data);
     } catch (error) {
       console.error('Error fetching profit & loss data:', error);

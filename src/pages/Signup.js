@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import './Auth.css';
-
+import API_BASE_URL from '../config/api';
 const Signup = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -34,7 +34,7 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      await axios.post('http://localhost:5000/api/auth/signup', {
+      await axios.post(`${API_BASE_URL}/api/auth/signup`, {
         name: formData.name,
         email: formData.email,
         password: formData.password

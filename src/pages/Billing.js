@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './Billing.css';
-
+import API_BASE_URL from '../config/api';
 const Billing = () => {
   const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
@@ -31,7 +31,7 @@ const Billing = () => {
 
   const fetchInvoices = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/billing');
+      const response = await axios.get(`${API_BASE_URL}/api/billing`);
       setInvoices(response.data);
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -42,7 +42,7 @@ const Billing = () => {
 
   const fetchInventoryItems = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/inventory');
+      const response = await axios.get(`${API_BASE_URL}/api/inventory`);
       setInventoryItems(response.data.filter(item => item.quantity > 0));
     } catch (error) {
       console.error('Error fetching inventory items:', error);
@@ -77,7 +77,7 @@ const Billing = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/billing', invoiceForm);
+      await axios.post(`${API_BASE_URL}/api/billing`, invoiceForm);
       setShowModal(false);
       setInvoiceForm({
         customerName: 'Walk-in Customer',
@@ -94,7 +94,7 @@ const Billing = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this invoice?')) {
       try {
-        await axios.delete(`http://localhost:5000/api/billing/${id}`);
+        await axios.delete(`${API_BASE_URL}/api/billing/${id}`);
         fetchInvoices();
         fetchInventoryItems();
       } catch (error) {
