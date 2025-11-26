@@ -63,6 +63,9 @@ const Home = () => {
           <p>Sign up now to manage your diamond inventory professionally</p>
           <Link to="/signup" className="cta-button">Get Started</Link>
         </div>
+        <p className="home-credit">
+          <em>Made by Zenith & Harshvardhan</em>
+        </p>
       </main>
     </div>
   );
