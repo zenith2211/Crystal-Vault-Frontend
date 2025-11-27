@@ -104,244 +104,232 @@ const Billing = () => {
     }
   };
 
-  const handlePrint = (invoice) => {
-    const printWindow = window.open('', '_blank');
-    const date = new Date(invoice.date || invoice.createdAt || new Date());
-    const formattedDate = date.toLocaleDateString('en-GB');
-    
-    // Calculate totals
-    const totalQuantity = (invoice.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-    const totalCT = (invoice.items || []).reduce((sum, item) => {
-      const weight = item.weight || 0;
-      const qty = item.quantity || 0;
-      return sum + (weight * qty);
-    }, 0);
-    const totalTaxable = invoice.subtotal || 0;
-    const totalNonTaxable = 0;
-    const taxTotal = invoice.taxAmount || 0;
-    const shipping = 0;
-    const total = invoice.grandTotal || invoice.totalAmount || 0;
-    const paid = 0;
-    const balance = total - paid;
+ const handlePrint = (invoice) => {
+  const printWindow = window.open("", "_blank");
+  const date = new Date(invoice.date || invoice.createdAt || new Date());
+  const formattedDate = date.toLocaleDateString("en-GB");
+  const items = invoice.items || [];
 
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Invoice ${invoice.invoiceNumber}</title>
-          <style>
-            * {
-              margin: 0;
-              padding: 0;
-              box-sizing: border-box;
-            }
-            body {
-              font-family: Arial, sans-serif;
-              padding: 40px;
-              color: #000;
-              background: white;
-            }
-            .invoice-header {
-              margin-bottom: 30px;
-              display: flex;
-              justify-content: space-between;
-            }
-            .invoice-header-left {
-              flex: 1;
-            }
-            .invoice-header-right {
-              text-align: right;
-            }
-            .invoice-header h2 {
-              font-size: 24px;
-              margin-bottom: 20px;
-            }
-            .invoice-header p {
-              margin: 5px 0;
-              font-size: 14px;
-            }
-            .invoice-table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 30px;
-            }
-            .invoice-table th,
-            .invoice-table td {
-              border: 1px solid #000;
-              padding: 10px;
-              text-align: left;
-              font-size: 12px;
-            }
-            .invoice-table th {
-              background-color: #f0f0f0;
-              font-weight: bold;
-            }
-            .invoice-table td {
-              text-align: center;
-            }
-            .invoice-table td:first-child,
-            .invoice-table td:nth-child(2) {
-              text-align: left;
-            }
-            .invoice-summary {
-              display: flex;
-              justify-content: space-between;
-              margin-bottom: 30px;
-            }
-            .summary-left,
-            .summary-right {
-              width: 48%;
-            }
-            .summary-section {
-              border: 1px solid #000;
-              padding: 15px;
-            }
-            .summary-section h3 {
-              margin-bottom: 15px;
-              font-size: 16px;
-            }
-            .summary-row {
-              display: flex;
-              justify-content: space-between;
-              margin-bottom: 10px;
-              font-size: 14px;
-            }
-            .summary-row:last-child {
-              margin-bottom: 0;
-            }
-            .summary-row.total {
-              font-weight: bold;
-              font-size: 16px;
-              margin-top: 10px;
-              padding-top: 10px;
-              border-top: 2px solid #000;
-            }
-            .invoice-footer {
-              text-align: center;
-              margin-top: 40px;
-              font-size: 14px;
-            }
-            @media print {
-              body {
-                padding: 20px;
-              }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="invoice-header">
-            <div class="invoice-header-left">
-              <h2>Bill To: ${invoice.customerName || 'Walk-in Customer'}</h2>
-            </div>
-            <div class="invoice-header-right">
-              <p><strong>Invoice #:</strong> ${invoice.invoiceNumber}</p>
-              <p><strong>Date:</strong> ${formattedDate}</p>
-            </div>
+  const totalQty = items.reduce((s, i) => s + (i.quantity || 0), 0);
+  const totalCT = items.reduce((s, i) => s + ((i.weight || 0) * (i.quantity || 0)), 0);
+
+  const taxable = invoice.subtotal || 0;
+  const taxTotal = invoice.taxAmount || 0;
+  const total = invoice.grandTotal || invoice.totalAmount || 0;
+
+  const formatCurrency = (value = 0) =>
+    `₹${Number(value).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>Invoice ${invoice.invoiceNumber}</title>
+
+        <style>
+          body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            padding: 35px 50px;
+            color: #000;
+          }
+
+          table {
+            width:100%;
+            border-collapse: collapse;
+          }
+
+          th, td {
+            border:2px solid #000;
+            padding:7px 8px;
+            font-size:13px;
+          }
+
+          th {
+            background:#f6f7fb;
+            font-weight:600;
+          }
+
+          .header-title {
+            text-align:center;
+            font-size:28px;
+            font-weight:bold;
+            margin-bottom:10px;
+          }
+
+          .logo {
+            text-align:center;
+            font-size:30px;
+            margin-bottom:4px;
+          }
+
+          @media print {
+            body { margin:0; }
+          }
+        </style>
+      </head>
+
+      <body>
+
+        <div class="logo">💎</div>
+        <div class="header-title">Crystal Vault</div>
+
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <strong>Bill To:</strong><br>
+            ${invoice.customerName}
           </div>
-
-          <table class="invoice-table">
-            <thead>
-              <tr>
-                <th>Qty</th>
-                <th>Description</th>
-                <th>CT</th>
-                <th>Gross W</th>
-                <th>Diamond per ct</th>
-                <th>Fine gold</th>
-                <th>Labour per gm</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(invoice.items || []).map(item => {
-                const weight = item.weight || 0;
-                const qty = item.quantity || 0;
-                const itemCT = weight * qty;
-                const itemTotal = item.total || item.totalAmount || ((item.price || item.sellingPrice || 0) * qty);
-                return `
-                  <tr>
-                    <td>${qty}</td>
-                    <td>${item.name || ''}</td>
-                    <td>${itemCT.toFixed(2)}</td>
-                    <td>${(item.grossWeight || 0).toFixed(2)}</td>
-                    <td>${(item.diamondPerCarat || 0).toFixed(2)}</td>
-                    <td>${(item.fineGold || 0).toFixed(2)}</td>
-                    <td>${(item.labourPerGram || 0).toFixed(2)}</td>
-                    <td>₹${itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-
-          <div class="invoice-summary">
-            <div class="summary-left">
-              <div class="summary-section">
-                <h3>Summary</h3>
-                <div class="summary-row">
-                  <span>Total Quantity:</span>
-                  <span>${totalQuantity}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Total CT:</span>
-                  <span>${totalCT.toFixed(2)}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Payment Method:</span>
-                  <span>N/A</span>
-                </div>
-                <div class="summary-row">
-                  <span>Payment Amount:</span>
-                  <span>N/A</span>
-                </div>
-              </div>
-            </div>
-            <div class="summary-right">
-              <div class="summary-section">
-                <h3>Financial Summary</h3>
-                <div class="summary-row">
-                  <span>Total Taxable:</span>
-                  <span>₹${totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Total Non-Taxable:</span>
-                  <span>₹${totalNonTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Tax Total:</span>
-                  <span>₹${taxTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Shipping:</span>
-                  <span>₹${shipping.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row total">
-                  <span>Total:</span>
-                  <span>₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Paid:</span>
-                  <span>₹${paid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-                <div class="summary-row">
-                  <span>Balance:</span>
-                  <span>₹${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-            </div>
+          <div style="text-align:right;">
+            <strong>Invoice #:</strong> ${invoice.invoiceNumber}<br>
+            <strong>Date:</strong> ${formattedDate}
           </div>
+        </div>
 
-          <div class="invoice-footer">
-            <p>Thank you for your business!</p>
-          </div>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => {
-      printWindow.print();
-    }, 250);
-  };
+        <!-- ITEMS TABLE -->
+        <table>
+          <thead>
+            <tr>
+              <th>Qty</th>
+              <th>Description</th>
+              <th>CT</th>
+              <th>Net Wt</th>
+              <th>Diamond per ct</th>
+              <th>Gr Wt</th>
+              <th>Fine gold</th>
+              <th>Labour</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${items.map((item) => {
+              const qty = item.quantity || 0;
+              const ct = qty * (item.weight || 0);
+              const totalVal = item.totalAmount || item.total || 0;
+
+              return `
+                <tr>
+                  <td>${qty}</td>
+                  <td>${item.name || ""}</td>
+                  <td>${ct.toFixed(2)}</td>
+                  <td>${(item.netWeight || 0).toFixed(2)}</td>
+                  <td>${(item.diamondPerCarat || 0).toFixed(2)}</td>
+                  <td>${(item.grossWeight || 0).toFixed(2)}</td>
+                  <td>${(item.fineGold || 0).toFixed(2)}</td>
+                  <td>${(item.labourPerGram || 0).toFixed(2)}</td>
+                  <td>${formatCurrency(totalVal)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+
+        <!-- SUMMARY SECTION -->
+        <table style="margin-top:20px; border-collapse: collapse;">
+
+          <!-- ROW 1 -->
+          <tr>
+            <td><strong>Total Quantity:</strong> ${totalQty}</td>
+            <td><strong>Total CT:</strong> ${totalCT.toFixed(2)}</td>
+            <td><strong>Total Taxable:</strong></td>
+
+            <!-- TOTAL TAXABLE VALUE -->
+            <td style="border-left:2px solid #000; border-right:2px solid #000; text-align:right;">
+              ${formatCurrency(taxable)}
+            </td>
+          </tr>
+
+          <!-- ROW 2 -->
+          <tr>
+            <td><strong>Payment Method:</strong> N/A</td>
+            <td><strong>Payment Amount:</strong> N/A</td>
+            <td><strong>Total Non-Taxable:</strong></td>
+
+            <!-- TOTAL NON TAXABLE VALUE -->
+            <td style="border-left:2px solid #000; border-right:2px solid #000; text-align:right;">
+              ${formatCurrency(0)}
+            </td>
+          </tr>
+
+          <!-- BLANK BOX + RIGHT COLUMN START -->
+          <tr>
+
+            <!-- Blank box (LEFT SIDE) -->
+            <td colspan="3" rowspan="4"
+              style="
+                height:150px;
+                border-left:2px solid #000;
+                border-right:2px solid #000;
+                border-bottom:none;
+              ">
+            </td>
+
+            <!-- RIGHT: TAX TOTAL -->
+            <td style="border-left:2px solid #000; border-right:2px solid #000;">
+              <strong>Tax Total:</strong>
+              <span style="float:right;">${formatCurrency(taxTotal)}</span>
+            </td>
+          </tr>
+
+          <!-- SHIPPING -->
+          <tr>
+            <td style="border-left:2px solid #000; border-right:2px solid #000;">
+              <strong>Shipping:</strong>
+              <span style="float:right;">${formatCurrency(0)}</span>
+            </td>
+          </tr>
+
+          <!-- TOTAL -->
+          <tr>
+            <td style="border-left:2px solid #000; border-right:2px solid #000;">
+              <strong>Total:</strong>
+              <span style="float:right;">${formatCurrency(total)}</span>
+            </td>
+          </tr>
+
+          <!-- PAID -->
+          <tr>
+            <td style="border-left:2px solid #000; border-right:2px solid #000;">
+              <strong>Paid:</strong>
+              <span style="float:right;">${formatCurrency(0)}</span>
+            </td>
+          </tr>
+
+          <!-- BALANCE FINAL ROW -->
+          <tr>
+            <td colspan="3" style="border-left:2px solid #000; border-right:none;"></td>
+
+            <td style="
+              border-left:2px solid #000;
+              border-right:2px solid #000;
+              border-bottom:2px solid #000;
+              font-weight:bold;">
+              <strong>Balance:</strong>
+              <span style="float:right;">${formatCurrency(total)}</span>
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- FOOTER -->
+        <div style="
+          border:2px solid #000;
+          margin-top:22px;
+          padding:10px;
+          text-align:center;">
+          Thank you for your business!
+        </div>
+
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  setTimeout(() => printWindow.print(), 200);
+};
+
+  
 
   const filteredInvoices = invoices.filter(invoice =>
     invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||

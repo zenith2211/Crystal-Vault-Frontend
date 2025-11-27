@@ -40,6 +40,7 @@ const CreateBill = () => {
       quantity: 1,
       // Keep these as empty strings so the inputs look empty instead of showing 0
       grossWeight: '',
+      netWeight: '',
       labourPerGram: '',
       diamondPerCarat: '',
       fineGold: '',
@@ -101,6 +102,7 @@ const CreateBill = () => {
           itemId: item.itemId,
           quantity: Number(item.quantity) || 0,
           grossWeight: Number(item.grossWeight) || 0,
+          netWeight: Number(item.netWeight) || 0,
           labourPerGram: Number(item.labourPerGram) || 0,
           diamondPerCarat: Number(item.diamondPerCarat) || 0,
           fineGold: Number(item.fineGold) || 0,
@@ -176,6 +178,28 @@ const CreateBill = () => {
                 </div>
                 <div className="item-extra-fields">
                   <div className="field-group">
+                    <label>Net Wt</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={item.netWeight}
+                      placeholder="0"
+                      onChange={(e) => handleItemChange(index, 'netWeight', e.target.value)}
+                      className="no-spinner"
+                    />
+                  </div>
+                  <div className="field-group">
+                    <label>Diamond/ct</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={item.diamondPerCarat}
+                      placeholder="0"
+                      onChange={(e) => handleItemChange(index, 'diamondPerCarat', e.target.value)}
+                      className="no-spinner"
+                    />
+                  </div>
+                  <div className="field-group">
                     <label>Gross Weight</label>
                     <input
                       type="number"
@@ -194,17 +218,6 @@ const CreateBill = () => {
                       value={item.labourPerGram}
                       placeholder="0"
                       onChange={(e) => handleItemChange(index, 'labourPerGram', e.target.value)}
-                      className="no-spinner"
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label>Diamond/ct</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={item.diamondPerCarat}
-                      placeholder="0"
-                      onChange={(e) => handleItemChange(index, 'diamondPerCarat', e.target.value)}
                       className="no-spinner"
                     />
                   </div>
